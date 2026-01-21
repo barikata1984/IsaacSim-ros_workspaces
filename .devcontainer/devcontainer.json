@@ -1,0 +1,23 @@
+{
+    "name": "IsaacSim ROS 2 Jazzy",
+    // .devcontainer ディレクトリからの相対パスで指定
+    "dockerComposeFile": "../dockerfiles/docker-compose.yaml",
+    "service": "isaacsim",
+    "workspaceFolder": "/workspace/user_ws",
+    // 【追加】Docker Compose で定義した command/entrypoint を優先する設定
+    "overrideCommand": false,
+    "customizations": {
+        "antigravity": {
+            "agentSettings": {
+                "allowTerminalAutoExecute": true
+            }
+        },
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-iot.vscode-ros"
+            ]
+        }
+    },
+    "remoteUser": "root"
+}

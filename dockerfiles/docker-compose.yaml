@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  isaacsim:
+    build:
+      # 【重要】プロジェクトルートをビルドの基準点にする
+      context: ..
+      # ルートから見た Dockerfile の位置
+      dockerfile: dockerfiles/Dockerfile
+    image: isaacsim-ros2-jazzy:latest
+    runtime: nvidia
+
+    # ====================================================
+    # 【重要】ここを修正・追加してください
+    # ベースイメージの Entrypoint (runheadless.sh) を無効化し、
+    # ただスリープして待機するだけの状態にします。
+    entrypoint: /bin/bash
+    command: -c "while sleep 1000; do :; done"
+    # ====================================================
+
+    volumes:
+      # 【重要】dockerfiles/ から見て一つ上がルートｊっｋなので ../src となる
+      - ../src:/workspace/user_ws/src:cached
+
+      # ビルド成果物はコンテナ内のものを保護
+      - user_ws_build:/workspace/user_ws/build
+      - user_ws_install:/workspace/user_ws/install
+
+      - /tmp/.X11-unix:/tmp/.X11-unix
+
+      # ====================================================
+      # 【追加】SSH認証とGit設定の共有
+      # ====================================================
+      # ホストの .ssh フォルダをコンテナの /root/.ssh にマウント
+      - ${HOME}/.ssh:/root/.ssh
+
+      # ホストの .gitconfig ファイルをコンテナの /root/.gitconfig にマウント
+      # (ホストに .gitconfig が存在しないとエラーになるため注意)
+      - ${HOME}/.gitconfig:/root/.gitconfig
+
+    environment:
+      - DISPLAY=${DISPLAY}
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - ACCEPT_EULA=Y
+    network_mode: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [ gpu ]
+
+volumes:
+  user_ws_build:
+  user_ws_install:
